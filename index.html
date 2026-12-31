@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TRADEX — Live Demo Trading</title>
+  <style>
+    :root {
+      --bg-app: #0f161e;
+      --bg-header: #121a24;
+      --bg-card: #16202a;
+      --bg-input: #141d26;
+      --bg-nav: #0d131a;
+      --bg-chart: #131722;
+      --border: #253341;
+      --border-strong: #2f4052;
+      --text-main: #ffffff;
+      --text-muted: #8b9bb0;
+      --text-dim: #5e7085;
+      --green: #26d05c;
+      --green-dark: #1ca648;
+      --green-dim: rgba(38, 208, 92, 0.14);
+      --red: #eb483f;
+      --red-dark: #c9372f;
+      --red-dim: rgba(235, 72, 63, 0.14);
+      --grid-line: rgba(255, 255, 255, 0.06);
+      --btn-buy-text: #06210f;
+    }
+
+    body.light {
+      --bg-app: #f2f5f9;
+      --bg-header: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-nav: #ffffff;
+      --bg-chart: #ffffff;
+      --border: #dce3ec;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --grid-line: rgba(15, 23, 42, 0.07);
+      --btn-buy-text: #05200d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 72px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: var(--green);
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .badge-demo {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      border: 1.5px solid rgba(38, 208, 92, 0.55);
+      background: var(--green-dim);
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .btn-help {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--green);
+      background: transparent;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      gap: 6px;
+    }
+
+    .btn-theme {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+    }
+    .btn-theme:hover { background: var(--grid-line); color: var(--text-main); }
+
+    .btn-login {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .btn-register {
+      border: none;
+      background: var(--green);
+      color: var(--btn-buy-text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-register:active { background: var(--green-dark); }
+
+    /* STATUS BAR */
+    .status-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+      background: var(--bg-app);
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 18px;
+      align-items: flex-end;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .stat-balance {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 2px;
+    }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.5px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .currency-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* CHART SECTION */
+    .chart-wrapper {
+      display: flex;
+      background: var(--bg-chart);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      height: 310px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-canvas-box {
+      flex: 1;
+      position: relative;
+      height: 100%;
+    }
+
+    canvas#priceChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tv-watermark {
+      position: absolute;
+      left: 12px;
+      bottom: 34px;
+      pointer-events: none;
+      opacity: 0.92;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: -1.5px;
+      color: var(--text-main);
+      font-family: Arial, sans-serif;
+    }
+
+    .sentiment-rail {
+      width: 28px;
+      border-left: 1px solid var(--border);
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0 8px;
+    }
+
+    .sentiment-track {
+      width: 5px;
+      flex: 1;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #232c37;
+      margin-bottom: 6px;
+    }
+
+    .sentiment-buy {
+      background: var(--green);
+      width: 100%;
+      transition: height 0.35s ease;
+    }
+
+    .sentiment-sell {
+      background: var(--red);
+      width: 100%;
+      flex: 1;
+    }
+
+    .sentiment-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--red);
+    }
+
+    /* CONTROLS */
+    .controls {
+      padding: 16px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-trade {
+      height: 52px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.18s ease, opacity 0.18s ease;
+    }
+    .btn-trade:active { transform: scale(0.98); }
+    .btn-trade.dimmed {
+      opacity: 0.52;
+      filter: saturate(0.65) brightness(0.88);
+    }
+
+    .btn-buy {
+      background: var(--green);
+      color: var(--btn-buy-text);
+    }
+
+    .btn-sell {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    /* ACTIVE POSITION BANNER */
+    .active-position {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .active-position.show { display: flex; }
+
+    .pos-info strong { display: block; font-size: 13px; }
+    .pos-timer {
+      color: var(--green);
+      font-weight: 800;
+      margin-left: 6px;
+      font-family: ui-monospace, monospace;
+    }
+    .pos-pnl { font-weight: 800; font-family: ui-monospace, monospace; font-size: 14px; }
+    .pos-pnl.win { color: var(--green); }
+    .pos-pnl.loss { color: var(--red); }
+
+    .btn-close-pos {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* INPUTS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 12px;
+      height: 46px;
+    }
+    .input-box:focus-within {
+      border-color: var(--green);
+    }
+
+    .input-prefix {
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .input-prefix.muted { color: var(--text-muted); }
+
+    .input-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .input-box input::placeholder {
+      color: var(--text-dim);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    /* PRESET AMOUNTS */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .btn-preset {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-preset:hover, .btn-preset.active {
+      border-color: var(--green);
+      background: var(--green-dim);
+      color: var(--green);
+    }
+
+    /* SUMMARY CARD */
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .summary-label { color: var(--text-muted); font-weight: 500; }
+    .summary-price {
+      color: var(--green);
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .summary-stake {
+      color: var(--text-main);
+      font-weight: 800;
+    }
+
+    /* SECONDARY TABS (CHAT, TOP, TOURS) */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .panel-container {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .chat-list {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-msg {
+      background: var(--bg-input);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .chat-msg strong { color: var(--green); font-size: 12px; margin-right: 6px; }
+    .chat-msg span.time { color: var(--text-dim); font-size: 10px; }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-form input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .chat-form button {
+      background: var(--green);
+      color: var(--btn-buy-text);
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .list-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .rank-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--green-dim);
+      color: var(--green);
+      font-weight: 800;
+      font-size: 12px;
+      display: inline-grid;
+      place-items: center;
+      margin-right: 10px;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 64px;
+      background: var(--bg-nav);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-top: 2px solid transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--green);
+      border-top-color: var(--green);
+    }
+
+    /* TOAST (GREEN) */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--green);
+      color: var(--btn-buy-text);
+      border: 1px solid var(--green-dark);
+      box-shadow: 0 8px 24px rgba(38, 208, 92, 0.35);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 15, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: #101722;
+      border: 1px solid #223044;
+      border-radius: 16px;
+      padding: 28px 22px 24px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: #ffffff; }
+
+    .auth-head {
+      text-align: center;
+      margin-top: 2px;
+    }
+    .auth-head h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .auth-head p {
+      font-size: 13px;
+      color: #8b9bb0;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid #223044;
+    }
+    .auth-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #8b9bb0;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 0 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .auth-tab.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+    }
+
+    .auth-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #8b9bb0;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .auth-field label span.opt {
+      text-transform: none;
+      font-weight: 500;
+      color: #64748b;
+    }
+    .auth-field input {
+      width: 100%;
+      background: #141d2b;
+      border: 1px solid #29384d;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+    .auth-field input:focus { border-color: var(--green); }
+    .auth-field input::placeholder { color: #64748b; }
+
+    .modal-submit {
+      width: 100%;
+      background: var(--green);
+      color: #05200d;
+      border: none;
+      border-radius: 8px;
+      padding: 13px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .modal-submit:active { background: var(--green-dark); }
+
+    .auth-footer {
+      text-align: center;
+      font-size: 13px;
+      color: #8b9bb0;
+    }
+    .auth-footer button {
+      background: transparent;
+      border: none;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    /* FLOATING WIN NOTIFICATION */
+    .win-popup {
+      position: fixed;
+      left: 16px;
+      bottom: 84px;
+      background: #111824;
+      border: 1px solid #263549;
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      z-index: 120;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+    .win-popup.show { opacity: 1; transform: translateY(0); }
+    .win-coin {
+      width: 28px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #facc15, #d97706);
+      color: #451a03;
+      font-weight: 900;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .win-text strong { color: #ffffff; font-size: 13px; }
+    .win-text .win-sub { color: #94a3b8; font-size: 12px; font-weight: 400; }
+    .win-text .win-amt { color: var(--green); font-size: 13px; font-weight: 800; display: block; margin: 1px 0; }
+    .win-text .win-meta { color: #64748b; font-size: 10px; display: flex; align-items: center; gap: 4px; }
+    .win-sparkle { font-size: 16px; margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <div class="brand">TRADEX</div>
+        <button class="badge-demo" id="demoBadge" type="button">DEMO</button>
+        <button class="btn-help" id="helpBtn" type="button" aria-label="Help">?</button>
+      </div>
+      <div class="header-right">
+        <button class="btn-theme" id="themeBtn" type="button" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
+        <button class="btn-login" id="loginBtn" type="button">Login</button>
+        <button class="btn-register" id="registerBtn" type="button">Register</button>
+      </div>
+    </header>
+
+    <!-- TRADE TAB -->
+    <main id="tab-trade" class="tab-view active">
+      <!-- STATS BAR -->
+      <section class="status-bar">
+        <div class="stats-group">
+          <div>
+            <div class="stat-label">BALANCE</div>
+            <div class="stat-balance" id="balanceDisplay">KSh 131,586.292</div>
+          </div>
+          <div>
+            <div class="stat-label">PRICE</div>
+            <div class="stat-price" id="priceDisplay">9784.99000</div>
+          </div>
+        </div>
+        <div class="live-group">
+          <div class="live-pill"><span class="live-dot"></span> LIVE</div>
+          <div class="currency-pill">KES</div>
+        </div>
+      </section>
+
+      <!-- CHART -->
+      <section class="chart-wrapper">
+        <div class="chart-canvas-box">
+          <canvas id="priceChart"></canvas>
+          <div class="tv-watermark">TV</div>
+        </div>
+        <aside class="sentiment-rail" aria-label="Market Sentiment">
+          <div class="sentiment-track">
+            <div class="sentiment-buy" id="sentimentBuyBar" style="height: 25%;"></div>
+            <div class="sentiment-sell"></div>
+          </div>
+          <div class="sentiment-label" id="sentimentPct">75%</div>
+        </aside>
+      </section>
+
+      <!-- CONTROLS -->
+      <section class="controls">
+        <div class="action-row">
+          <button class="btn-trade btn-buy" id="buyBtn" type="button">BUY</button>
+          <button class="btn-trade btn-sell" id="sellBtn" type="button">SELL</button>
+        </div>
+
+        <!-- ACTIVE POSITION -->
+        <div class="active-position" id="activePositionCard">
+          <div class="pos-info">
+            <strong><span id="posSideLabel">BUY @ 9784.99000</span><span class="pos-timer" id="posTimerLabel">5s</span></strong>
+            <span style="color: var(--text-muted);" id="posStakeLabel">Stake: KSh 1,050.00</span>
+          </div>
+          <div class="pos-pnl win" id="posPnlLabel">+0.00</div>
+          <button class="btn-close-pos" id="closePosBtn" type="button">CLOSE</button>
+        </div>
+
+        <!-- AMOUNT & STOP LOSS -->
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="amountInput">TRADE AMOUNT</label>
+            <div class="input-box">
+              <span class="input-prefix">KSh</span>
+              <input id="amountInput" type="number" min="200" max="300000" step="10" value="1050" />
+            </div>
+            <div class="field-hint">KSh 200.00 - KSh 300000.00</div>
+          </div>
+          <div>
+            <label class="field-label" for="stopLossInput">STOP LOSS</label>
+            <div class="input-box">
+              <span class="input-prefix muted">KSh</span>
+              <input id="stopLossInput" type="number" min="1" step="10" placeholder="Optional" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PRESETS -->
+        <div class="preset-row">
+          <button class="btn-preset" data-amount="100" type="button">KSh 100</button>
+          <button class="btn-preset" data-amount="250" type="button">KSh 250</button>
+          <button class="btn-preset" data-amount="500" type="button">KSh 500</button>
+          <button class="btn-preset" data-amount="1000" type="button">KSh 1,000</button>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="summary-card">
+          <div class="summary-row">
+            <span class="summary-label">Live Price</span>
+            <span class="summary-price" id="summaryPrice">9784.99000</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Stake</span>
+            <span class="summary-stake" id="summaryStake">KSh 1,050.00</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- CHAT TAB -->
+    <section id="tab-chat" class="tab-view">
+      <div class="panel-container">
+        <div class="panel-title">Trader Chat</div>
+        <div class="chat-list" id="chatList">
+          <div class="chat-msg"><strong>BrianK</strong><span class="time">10:02</span><br/>Strong bounce at 9784.00000!</div>
+          <div class="chat-msg"><strong>MercyFX</strong><span class="time">10:04</span><br/>Watching resistance around 9787.00000.</div>
+          <div class="chat-msg"><strong>Dennis254</strong><span class="time">10:05</span><br/>Just locked +KSh 640 on a quick scalp.</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Type a message..." required />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TOP TAB -->
+    <section id="tab-top" class="tab-view">
+      <div class="panel-container">
+        <div class="panel-title">Top Traders (Today)</div>
+        <div class="list-card"><div><span class="rank-num">1</span><strong>Kamau_FX</strong></div><span style="color:var(--green);font-weight:800;">+KSh 84,210</span></div>
+        <div class="list-card"><div><span class="rank-num">2</span><strong>AchiengTrade</strong></div><span style="color:var(--green);font-weight:800;">+KSh 61,950</span></div>
+        <div class="list-card"><div><span class="rank-num">3</span><strong>SamuelKE</strong></div><span style="color:var(--green);font-weight:800;">+KSh 49,300</span></div>
+        <div class="list-card"><div><span class="rank-num">4</span><strong>FaithScalps</strong></div><span style="color:var(--green);font-weight:800;">+KSh 35,880</span></div>
+        <div class="list-card"><div><span class="rank-num">5</span><strong>KipropM</strong></div><span style="color:var(--green);font-weight:800;">+KSh 28,440</span></div>
+      </div>
+    </section>
+
+    <!-- TOURS TAB -->
+    <section id="tab-tours" class="tab-view">
+      <div class="panel-container">
+        <div class="panel-title">Active Tournaments</div>
+        <div class="list-card">
+          <div>
+            <strong>Daily Sprint Cup</strong>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Prize Pool: KSh 100,000 • Ends 23:59</div>
+          </div>
+          <button class="btn-register" type="button" onclick="showToast('Joined Daily Sprint Cup (Demo)!')">Join</button>
+        </div>
+        <div class="list-card">
+          <div>
+            <strong>Weekend Traders Clash</strong>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Prize Pool: KSh 250,000 • Sat - Sun</div>
+          </div>
+          <button class="btn-register" type="button" onclick="showToast('Joined Weekend Clash (Demo)!')">Join</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="trade" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M6 19v-7M12 19V5M18 19v-10"></path>
+        </svg>
+        <span>TRADE</span>
+      </button>
+      <button class="nav-btn" data-tab="chat" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>CHAT</span>
+      </button>
+      <button class="nav-btn" data-tab="top" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg>
+        <span>TOP</span>
+      </button>
+      <button class="nav-btn" data-tab="tours" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="5"></circle>
+          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+        </svg>
+        <span>TOURS</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <button class="modal-close" data-close="helpModal" type="button" aria-label="Close">&times;</button>
+      <div class="auth-head">
+        <h3>How TRADEX Demo Works</h3>
+        <p>Quick guide to trading with virtual funds</p>
+      </div>
+      <p style="font-size:13px;line-height:1.6;color:var(--text-muted);">
+        1. Set your trade amount (KSh 200 – KSh 300,000) or tap a preset chip.<br/>
+        2. Optionally enter a Stop Loss amount.<br/>
+        3. Tap <strong>BUY</strong> if you expect the price to rise, or <strong>SELL</strong> if you expect it to fall.<br/>
+        4. Trades automatically settle after <strong>5 seconds</strong>, or tap <strong>CLOSE</strong> early to lock in profit/loss.
+      </p>
+      <button class="modal-submit" data-close="helpModal" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <button class="modal-close" data-close="authModal" type="button" aria-label="Close">&times;</button>
+
+      <div class="auth-head">
+        <h3 id="authTitle">Welcome Back</h3>
+        <p id="authSubtitle">Sign in to access your trading account</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="authTabLogin" type="button">Login</button>
+        <button class="auth-tab" id="authTabRegister" type="button">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="auth-fields">
+        <div class="auth-field">
+          <label for="loginUser">USERNAME OR PHONE</label>
+          <input id="loginUser" type="text" placeholder="Phone number" required />
+        </div>
+        <div class="auth-field">
+          <label for="loginPass">PASSWORD</label>
+          <input id="loginPass" type="password" placeholder="••••••••" required />
+        </div>
+        <button class="modal-submit" type="submit">Sign In</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="auth-fields" style="display:none;">
+        <div class="auth-field">
+          <label for="regUser">USERNAME</label>
+          <input id="regUser" type="text" placeholder="Username" required />
+        </div>
+        <div class="auth-field">
+          <label for="regPhone">PHONE NUMBER</label>
+          <input id="regPhone" type="tel" placeholder="0712345678" required />
+        </div>
+        <div class="auth-field">
+          <label for="regPass">PASSWORD</label>
+          <input id="regPass" type="password" placeholder="••••••••" required />
+        </div>
+        <div class="auth-field">
+          <label for="regRef">REFERRAL CODE <span class="opt">(optional)</span></label>
+          <input id="regRef" type="text" placeholder="e.g. AB12CD34" />
+        </div>
+        <button class="modal-submit" type="submit">Create Account</button>
+      </form>
+
+      <div class="auth-footer" id="authFooter">
+        Don't have an account? <button type="button" id="authSwitchBtn">Sign up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING VERIFIED WITHDRAWAL POPUP -->
+  <div class="win-popup" id="winPopup">
+    <div class="win-coin">$</div>
+    <div class="win-text">
+      <div><strong id="winName">Momanyi</strong> <span class="win-sub">won</span></div>
+      <span class="win-amt" id="winAmount">+KSh 9,000</span>
+      <span class="win-meta">&#10003; Verified withdrawal &middot; Tradex</span>
+    </div>
+    <div class="win-sparkle">&#10024;</div>
+  </div>
+
+  <script>
+    // --- STATE ---
+    const MIN_TRADE_AMOUNT = 200;
+    const MAX_TRADE_AMOUNT = 300000;
+    const TRADE_DURATION_SEC = 5;
+    let balance = 131586.292;
+    let currentPrice = 9784.99;
+    let activePos = null; // { side, entry, stake, stopLoss, pnl, remaining }
+    let tradeTimerInterval = null;
+
+    // Seed initial candlesticks
+    const candles = [
+      { open: 9785.6, close: 9785.1, high: 9786.3, low: 9784.3, time: "09:54" },
+      { open: 9784.9, close: 9784.8, high: 9785.4, low: 9784.1, time: "09:55" },
+      { open: 9784.8, close: 9783.6, high: 9785.0, low: 9783.4, time: "09:56" },
+      { open: 9783.7, close: 9784.4, high: 9785.9, low: 9783.5, time: "09:57" },
+      { open: 9784.5, close: 9783.8, high: 9784.9, low: 9782.9, time: "09:58" },
+      { open: 9783.8, close: 9786.1, high: 9786.7, low: 9783.6, time: "09:59" },
+      { open: 9786.1, close: 9786.9, high: 9787.4, low: 9785.6, time: "10:00" },
+      { open: 9786.8, close: 9786.2, high: 9787.2, low: 9785.8, time: "10:01" },
+      { open: 9786.1, close: 9785.7, high: 9786.5, low: 9784.7, time: "10:02" },
+      { open: 9785.7, close: 9786.6, high: 9786.8, low: 9784.9, time: "10:03" },
+      { open: 9786.7, close: 9785.8, high: 9786.9, low: 9784.2, time: "10:04" },
+      { open: 9785.8, close: 9784.99, high: 9786.3, low: 9784.7, time: "10:05" }
+    ];
+
+    // --- DOM ---
+    const canvas = document.getElementById("priceChart");
+    const ctx = canvas.getContext("2d");
+    const balanceEl = document.getElementById("balanceDisplay");
+    const priceEl = document.getElementById("priceDisplay");
+    const summaryPriceEl = document.getElementById("summaryPrice");
+    const summaryStakeEl = document.getElementById("summaryStake");
+    const amountInput = document.getElementById("amountInput");
+    const stopLossInput = document.getElementById("stopLossInput");
+    const buyBtn = document.getElementById("buyBtn");
+    const sellBtn = document.getElementById("sellBtn");
+    const sentimentBuyBar = document.getElementById("sentimentBuyBar");
+    const sentimentPct = document.getElementById("sentimentPct");
+    const activePosCard = document.getElementById("activePositionCard");
+    const posSideLabel = document.getElementById("posSideLabel");
+    const posTimerLabel = document.getElementById("posTimerLabel");
+    const posStakeLabel = document.getElementById("posStakeLabel");
+    const posPnlLabel = document.getElementById("posPnlLabel");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function formatKES(val, decimals = 2) {
+      return "KSh " + val.toLocaleString("en-KE", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function updateTradeButtonsState(stake) {
+      const belowMin = stake < MIN_TRADE_AMOUNT || Boolean(activePos);
+      buyBtn.classList.toggle("dimmed", belowMin);
+      sellBtn.classList.toggle("dimmed", belowMin);
+    }
+
+    function updateUI() {
+      balanceEl.textContent = formatKES(balance, 3);
+      priceEl.textContent = currentPrice.toFixed(5);
+      summaryPriceEl.textContent = currentPrice.toFixed(5);
+      const stake = Math.max(0, Number(amountInput.value) || 0);
+      summaryStakeEl.textContent = formatKES(stake, 2);
+      updateTradeButtonsState(stake);
+
+      if (activePos) {
+        const diff = activePos.side === "BUY"
+          ? currentPrice - activePos.entry
+          : activePos.entry - currentPrice;
+        activePos.pnl = diff * (activePos.stake / 1.5);
+        activePosCard.classList.add("show");
+        posSideLabel.textContent = `${activePos.side} @ ${activePos.entry.toFixed(5)}`;
+        posTimerLabel.textContent = `${activePos.remaining}s`;
+        posStakeLabel.textContent = `Stake: ${formatKES(activePos.stake, 2)}`;
+        const sign = activePos.pnl >= 0 ? "+" : "";
+        posPnlLabel.textContent = `${sign}${activePos.pnl.toFixed(2)}`;
+        posPnlLabel.className = "pos-pnl " + (activePos.pnl >= 0 ? "win" : "loss");
+
+        if (activePos.stopLoss && activePos.pnl <= -activePos.stopLoss) {
+          closePosition("Stop Loss triggered!");
+        }
+      } else {
+        activePosCard.classList.remove("show");
+      }
+    }
+
+    // --- CHART RENDERING ---
+    function drawChart() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padRight = 76;
+      const padBottom = 26;
+      const padTop = 14;
+      const plotW = w - padRight;
+      const plotH = h - padTop - padBottom;
+
+      const styles = getComputedStyle(document.body);
+      const bgChart = styles.getPropertyValue("--bg-chart").trim();
+      const gridColor = styles.getPropertyValue("--grid-line").trim();
+      const mutedText = styles.getPropertyValue("--text-muted").trim();
+
+      ctx.fillStyle = bgChart;
+      ctx.fillRect(0, 0, w, h);
+
+      let minP = Math.min(...candles.map(c => c.low), 9782.9);
+      let maxP = Math.max(...candles.map(c => c.high), 9787.2);
+      const range = Math.max(0.5, maxP - minP);
+      const yFor = p => padTop + ((maxP - p) / range) * plotH;
+
+      // Grid lines & Y-axis labels
+      const steps = 4;
+      ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i <= steps; i++) {
+        const val = maxP - (range / steps) * i;
+        const y = yFor(val);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = mutedText;
+        ctx.fillText(val.toFixed(5), plotW + 8, y);
+      }
+
+      // Draw candles
+      const slotW = plotW / candles.length;
+      const bodyW = Math.max(8, Math.min(20, slotW * 0.62));
+
+      candles.forEach((c, idx) => {
+        const cx = idx * slotW + slotW / 2;
+        const isUp = c.close >= c.open;
+        const color = isUp ? "#26d05c" : "#eb483f";
+
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, yFor(c.high));
+        ctx.lineTo(cx, yFor(c.low));
+        ctx.stroke();
+
+        // Body
+        const yOpen = yFor(c.open);
+        const yClose = yFor(c.close);
+        const top = Math.min(yOpen, yClose);
+        const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - bodyW / 2, top, bodyW, bodyH);
+      });
+
+      // Current price dashed line & tag
+      const curY = yFor(currentPrice);
+      ctx.save();
+      ctx.strokeStyle = "#eb483f";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, curY);
+      ctx.lineTo(plotW, curY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#eb483f";
+      ctx.fillRect(plotW + 2, curY - 10, padRight - 6, 20);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(currentPrice.toFixed(5), plotW + padRight / 2 - 1, curY + 0.5);
+
+      // X-axis time labels
+      ctx.fillStyle = mutedText;
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      [1, 6, 11].forEach(i => {
+        if (candles[i]) {
+          const cx = i * slotW + slotW / 2;
+          ctx.fillText(candles[i].time, cx, h - 10);
+        }
+      });
+    }
+
+    // --- LIVE SIMULATION ---
+    let tickCount = 0;
+    setInterval(() => {
+      const delta = (Math.random() - 0.5) * 0.35;
+      currentPrice = +(currentPrice + delta).toFixed(5);
+
+      const last = candles[candles.length - 1];
+      last.close = currentPrice;
+      last.high = Math.max(last.high, currentPrice);
+      last.low = Math.min(last.low, currentPrice);
+
+      tickCount++;
+      if (tickCount % 6 === 0) {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        candles.shift();
+        candles.push({
+          open: currentPrice,
+          close: currentPrice,
+          high: currentPrice + 0.05,
+          low: currentPrice - 0.05,
+          time: `${hh}:${mm}`
+        });
+      }
+
+      // Dynamic sentiment bar
+      const sellPct = Math.min(88, Math.max(55, Math.round(75 + (Math.random() - 0.5) * 6)));
+      sentimentBuyBar.style.height = `${100 - sellPct}%`;
+      sentimentPct.textContent = `${sellPct}%`;
+
+      updateUI();
+      drawChart();
+    }, 1000);
+
+    // --- TRADING LOGIC ---
+    function openPosition(side) {
+      if (activePos) {
+        showToast("Close your active trade first.");
+        return;
+      }
+      const stake = Number(amountInput.value);
+      if (isNaN(stake) || stake < MIN_TRADE_AMOUNT || stake > MAX_TRADE_AMOUNT) {
+        showToast("Minimum trade amount is KSh 200");
+        return;
+      }
+      if (stake > balance) {
+        showToast("Insufficient demo balance.");
+        return;
+      }
+      const slVal = Number(stopLossInput.value);
+      balance -= stake;
+      activePos = {
+        side,
+        entry: currentPrice,
+        stake,
+        stopLoss: slVal > 0 ? slVal : null,
+        pnl: 0,
+        remaining: TRADE_DURATION_SEC
+      };
+      showToast(`${side} opened (10s) at ${currentPrice.toFixed(10)}`);
+      updateUI();
+
+      clearInterval(tradeTimerInterval);
+      tradeTimerInterval = setInterval(() => {
+        if (!activePos) {
+          clearInterval(tradeTimerInterval);
+          return;
+        }
+        activePos.remaining -= 1;
+        if (activePos.remaining <= 0) {
+          closePosition("Trade closed (10s)");
+        } else {
+          updateUI();
+        }
+      }, 1000);
+    }
+
+    function closePosition(reason = "Trade closed") {
+      if (!activePos) return;
+      clearInterval(tradeTimerInterval);
+      tradeTimerInterval = null;
+      const returnAmt = Math.max(0, activePos.stake + activePos.pnl);
+      balance += returnAmt;
+      const sign = activePos.pnl >= 0 ? "+" : "";
+      showToast(`${reason}: ${sign}${formatKES(activePos.pnl, 2)}`);
+      activePos = null;
+      updateUI();
+    }
+
+    buyBtn.addEventListener("click", () => openPosition("BUY"));
+    sellBtn.addEventListener("click", () => openPosition("SELL"));
+    document.getElementById("closePosBtn").addEventListener("click", () => closePosition("Trade closed"));
+
+    // --- INPUTS & PRESETS ---
+    amountInput.addEventListener("input", updateUI);
+    document.querySelectorAll(".btn-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn-preset").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        amountInput.value = btn.dataset.amount;
+        updateUI();
+      });
+    });
+
+    // --- TABS ---
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        if (btn.dataset.tab === "trade") drawChart();
+      });
+    });
+
+    // --- CHAT ---
+    document.getElementById("chatForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const div = document.createElement("div");
+      div.className = "chat-msg";
+      div.innerHTML = `<strong>You</strong><span class="time">${time}</span><br/>`;
+      div.appendChild(document.createTextNode(text));
+      const list = document.getElementById("chatList");
+      list.appendChild(div);
+      list.scrollTop = list.scrollHeight;
+      input.value = "";
+    });
+
+    // --- THEME & HELP ---
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      drawChart();
+    });
+
+    document.getElementById("demoBadge").addEventListener("click", () => {
+      showToast("Demo Mode: Virtual funds active");
+    });
+
+    document.getElementById("helpBtn").addEventListener("click", () => {
+      document.getElementById("helpModal").classList.add("open");
+    });
+
+    // --- AUTH MODAL LOGIC ---
+    const authModal = document.getElementById("authModal");
+    const authTitle = document.getElementById("authTitle");
+    const authSubtitle = document.getElementById("authSubtitle");
+    const authTabLogin = document.getElementById("authTabLogin");
+    const authTabRegister = document.getElementById("authTabRegister");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const authFooter = document.getElementById("authFooter");
+
+    function setAuthMode(mode) {
+      const isLogin = mode === "login";
+      authTabLogin.classList.toggle("active", isLogin);
+      authTabRegister.classList.toggle("active", !isLogin);
+      loginForm.style.display = isLogin ? "flex" : "none";
+      registerForm.style.display = isLogin ? "none" : "flex";
+
+      if (isLogin) {
+        authTitle.textContent = "Welcome Back";
+        authSubtitle.textContent = "Sign in to access your trading account";
+        authFooter.innerHTML = `Don't have an account? <button type="button" id="authSwitchBtn">Sign up</button>`;
+      } else {
+        authTitle.textContent = "Create Account";
+        authSubtitle.textContent = "Join Tradex";
+        authFooter.innerHTML = `Already have an account? <button type="button" id="authSwitchBtn">Sign in</button>`;
+      }
+      document.getElementById("authSwitchBtn").addEventListener("click", () => {
+        setAuthMode(isLogin ? "register" : "login");
+      });
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      setAuthMode("login");
+      authModal.classList.add("open");
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", () => {
+      setAuthMode("register");
+      authModal.classList.add("open");
+    });
+
+    authTabLogin.addEventListener("click", () => setAuthMode("login"));
+    authTabRegister.addEventListener("click", () => setAuthMode("register"));
+
+    loginForm.addEventListener("submit", e => {
+      e.preventDefault();
+      authModal.classList.remove("open");
+      showToast("Signed in to Tradex (Demo)!");
+    });
+
+    registerForm.addEventListener("submit", e => {
+      e.preventDefault();
+      authModal.classList.remove("open");
+      showToast("Account created on Tradex (Demo)!");
+    });
+
+    // Close modals via X or backdrop click
+    document.querySelectorAll("[data-close]").forEach(el => {
+      el.addEventListener("click", () => {
+        document.getElementById(el.dataset.close).classList.remove("open");
+      });
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    // Floating withdrawal popup rotation
+    const winPopup = document.getElementById("winPopup");
+    const sampleWins = [
+      { name: "Momanyi", amt: "+KSh 9,000" },
+      { name: "Wanjiku", amt: "+KSh 4,500" },
+      { name: "Ochieng", amt: "+KSh 12,800" },
+      { name: "Kiptoo", amt: "+KSh 6,200" }
+    ];
+    let winIdx = 0;
+    function triggerWinPopup() {
+      const item = sampleWins[winIdx % sampleWins.length];
+      winIdx++;
+      document.getElementById("winName").textContent = item.name;
+      document.getElementById("winAmount").textContent = item.amt;
+      winPopup.classList.add("show");
+      setTimeout(() => winPopup.classList.remove("show"), 4000);
+    }
+    setTimeout(triggerWinPopup, 2500);
+    setInterval(triggerWinPopup, 9500);
+
+    window.addEventListener("resize", drawChart);
+
+    // Initial render
+    setAuthMode("login");
+    updateUI();
+    drawChart();
+  </script>
+</body>
+</html>
